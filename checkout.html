@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Borang Belian MADAD KOPI</title>
+    <!-- Memuatkan Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Menggunakan font Inter -->
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        /* Menggunakan warna gelap yang hangat dan warna kopi sebagai aksen */
+        .bg-coffee-dark {
+            background-color: #1c1917; /* stone-900 */
+        }
+        .text-coffee-light {
+            color: #d8c29b; /* warna krim/kopi muda */
+        }
+        .bg-coffee-accent {
+            background-color: #8b542e; /* kopi gelap / amber-800 */
+        }
+        .input-style {
+            @apply w-full p-3 bg-stone-700 border border-stone-600 text-white rounded-lg focus:ring-amber-500 focus:border-amber-500 transition duration-200;
+        }
+    </style>
+</head>
+<body class="bg-coffee-dark text-gray-100 antialiased min-h-screen flex items-start justify-center py-12">
+
+    <!-- Firebase SDK & Setup -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, collection, addDoc, serverTimestamp, setLogLevel } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Tetapan log Firebase (untuk debugging)
+        setLogLevel('Debug');
+        
+        // Pembolehubah Global (Disediakan oleh Canvas)
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : {};
+        const initialAuthToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
+
+        let db = null;
+        let auth = null;
+        let userId = null;
+        
+        // Dapatkan elemen mesej
+        const messageBox = document.getElementById('message-box');
+        const messageText = document.getElementById('message-text');
+        
+        // Pembolehubah Produk Global yang akan diisi dari URL
+        let currentProduct = { 
+            name: "Produk Tidak Ditemui", 
+            price: 0.00,
+            quantity: 1 // Kuantiti ditetapkan statik 1 untuk contoh ini
+        };
+
+        // Fungsi untuk memaparkan mesej (menggantikan alert())
+        function showMessage(text, isError = false) {
+            messageText.textContent = text;
+            messageBox.className = `p-4 rounded-lg text-sm mb-6 ${isError ? 'bg-red-800 text-white' : 'bg-green-700 text-white'}`;
+            messageBox.style.display = 'block';
+            setTimeout(() => {
+                messageBox.style.display = 'none';
+            }, 8000); // Mesej hilang selepas 8 saat
+        }
+
+        // Fungsi untuk mendapatkan parameter URL
+        function getUrlParams() {
+            const params = new URLSearchParams(window.location.search);
+            const productName = params.get('product');
+            const productPrice = parseFloat(params.get('price'));
+            
+            if (productName && !isNaN(productPrice)) {
+                currentProduct.name = decodeURIComponent(productName);
+                currentProduct.price = productPrice;
+                // Kemas kini paparan
+                document.getElementById('product-item-display').textContent = `${currentProduct.name} × ${currentProduct.quantity}`;
+                document.getElementById('subtotal-display').textContent = `RM ${currentProduct.price.toFixed(2)}`;
+            } else {
+                showMessage("Ralat: Butiran produk tidak ditemui dalam URL. Menggunakan nilai lalai (RM0.00).", true);
+            }
+        }
+
+        // Fungsi untuk mengemas kini total apabila pilihan COD berubah
+        window.updateTotal = function() {
+            const isCod = document.getElementById('kaedahBayaran_cod').checked;
+            const subtotal = currentProduct.price;
+            const codCharge = isCod ? 10.00 : 0.00;
+            const total = subtotal + codCharge;
+
+            document.getElementById('caj-cod-display').textContent = `RM ${codCharge.toFixed(2)}`;
+            document.getElementById('total-display').textContent = `RM ${total.toFixed(2)}`;
+            
+            // Simpan nilai kaedah bayaran untuk submit
+            document.getElementById('kaedahBayaran_input').value = isCod ? 'COD' : 'Transfer';
+        }
+
+        // Fungsi inisialisasi Firebase dan Auth
+        async function initializeFirebase() {
+            try {
+                const app = initializeApp(firebaseConfig);
+                db = getFirestore(app);
+                auth = getAuth(app);
+
+                // Autentikasi pengguna
+                if (initialAuthToken) {
+                    await signInWithCustomToken(auth, initialAuthToken);
+                } else {
+                    await signInAnonymously(auth);
+                }
+
+                userId = auth.currentUser?.uid || crypto.randomUUID();
+                console.log("Firebase dan Auth Berjaya Dimuatkan. User ID:", userId);
+
+                // Tetapkan fungsi submitOrder ke window (supaya boleh diakses dari butang HTML)
+                window.submitOrder = submitOrder;
+                document.getElementById('checkout-form').addEventListener('submit', handleFormSubmit);
+
+            } catch (error) {
+                console.error("Ralat dalam memuatkan Firebase:", error);
+                showMessage(`Ralat penyambungan: ${error.message}`, true);
+            }
+        }
+
+        // Handler untuk borang submit
+        function handleFormSubmit(event) {
+            event.preventDefault();
+            // Panggil fungsi utama dengan data borang
+            submitOrder();
+        }
+
+        // Fungsi utama untuk memproses pesanan
+        async function submitOrder() {
+            if (!db) {
+                showMessage("Sistem belum bersedia. Sila cuba lagi.", true);
+                return;
+            }
+
+            // 1. Dapatkan data borang
+            const form = document.getElementById('checkout-form');
+            const kaedahBayaran = form.kaedahBayaran.value;
+            const subtotal = currentProduct.price;
+            const cajCOD = kaedahBayaran === 'COD' ? 10.00 : 0.00;
+            const total = subtotal + cajCOD;
+
+            const data = {
+                nama: form.nama.value.trim(),
+                alamat: form.alamat.value.trim(),
+                bandar: form.bandar.value.trim(),
+                negeri: form.negeri.value,
+                poskod: form.poskod.value.trim(),
+                telefon: form.telefon.value.trim(),
+                kaedahBayaran: kaedahBayaran,
+                // Data Pesanan Dinamik
+                pesanan: [
+                    { 
+                        produk: currentProduct.name, 
+                        kuantiti: currentProduct.quantity, 
+                        hargaUnit: currentProduct.price, 
+                        subtotal: subtotal 
+                    }
+                ],
+                productSubtotal: subtotal,
+                cajCOD: cajCOD,
+                total: total,
+                userId: userId,
+                timestamp: serverTimestamp()
+            };
+
+            // 2. Pengesahan asas
+            if (!data.nama || !data.alamat || !data.bandar || !data.negeri || !data.poskod || !data.telefon) {
+                showMessage("Sila lengkapkan semua medan maklumat pelanggan.", true);
+                return;
+            }
+            if (currentProduct.price === 0.00) {
+                 showMessage("Sila pilih produk yang sah dari laman utama.", true);
+                 return;
+            }
+
+
+            try {
+                // 3. Simpan ke Firestore
+                const collectionPath = `artifacts/${appId}/public/data/orders`;
+                const docRef = await addDoc(collection(db, collectionPath), data);
+                console.log("Pesanan berjaya disimpan dengan ID:", docRef.id);
+                
+                // 4. Proses berdasarkan kaedah pembayaran
+                const totalFormatted = `RM ${data.total.toFixed(2)}`;
+
+                if (data.kaedahBayaran === 'COD') {
+                    // 4a. Kaedah COD: Redirect ke WhatsApp Admin
+                    
+                    const adminNumber = "60123456789"; // Ganti dengan nombor admin sebenar
+                    const whatsappMessage = 
+                        `*PESANAN BARU MADAD KOPI (COD)*\n` +
+                        `ID Pesanan: ${docRef.id}\n` +
+                        `--------------------------\n` +
+                        `*Pelanggan:*\n` +
+                        `Nama: ${data.nama}\n` +
+                        `No. Tel: ${data.telefon}\n` +
+                        `Alamat: ${data.alamat}, ${data.poskod} ${data.bandar}, ${data.negeri}.\n` +
+                        `--------------------------\n` +
+                        `*Ringkasan Pesanan:*\n` +
+                        `${currentProduct.name} (${currentProduct.quantity} unit): RM ${subtotal.toFixed(2)}\n` +
+                        `Caj COD: RM ${cajCOD.toFixed(2)}\n` +
+                        `*Jumlah Bayar (COD): ${totalFormatted}*\n` +
+                        `--------------------------\n` +
+                        `Sila sahkan pesanan ini.`;
+
+                    const whatsappUrl = `https://wa.me/${adminNumber}?text=${encodeURIComponent(whatsappMessage)}`;
+
+                    showMessage(`Pesanan anda (${docRef.id}) telah diterima dan disimpan. Anda akan diarahkan ke WhatsApp untuk pengesahan COD.`, false);
+                    
+                    // Delay seketika sebelum redirect untuk membolehkan mesej dipaparkan
+                    setTimeout(() => {
+                        window.location.href = whatsappUrl;
+                    }, 2000);
+
+                } else if (data.kaedahBayaran === 'Transfer') {
+                    // 4b. Kaedah Transfer: Tunjukkan arahan pembayaran
+                    showMessage(`Pesanan anda (${docRef.id}) telah diterima. Sila buat pembayaran sebanyak ${totalFormatted} ke:\n\n` +
+                                `Bank: Bank Kopi Malaysia (BKM)\n` +
+                                `No. Akaun: 5555 1234 5678\n` +
+                                `Nama: MADAD KOPI SDN BHD\n\n` +
+                                `Sila hantar bukti pembayaran melalui WhatsApp ke +60123456789 (Admin).`, false);
+                }
+
+            } catch (error) {
+                console.error("Ralat menyimpan pesanan:", error);
+                showMessage(`Gagal memproses pesanan. Ralat: ${error.message}`, true);
+            }
+        }
+
+        // Panggil inisialisasi apabila dokumen dimuatkan
+        document.addEventListener('DOMContentLoaded', () => {
+            getUrlParams(); // Dapatkan data produk dari URL
+            initializeFirebase();
+             // Pastikan pilihan COD dipilih secara lalai 
+            document.getElementById('kaedahBayaran_cod').checked = true;
+            window.updateTotal(); // Kira total awal
+        });
+
+    </script>
+    
+    <!-- MAIN CONTENT -->
+    <div class="container mx-auto px-4 sm:px-6 lg:px-8 max-w-3xl bg-stone-800 p-8 md:p-12 rounded-xl shadow-2xl">
+        <h1 class="text-3xl sm:text-4xl font-extrabold text-amber-500 mb-2 text-center">
+            Langkah Terakhir: Borang Belian
+        </h1>
+        <p class="text-gray-400 text-center mb-8">Sila lengkapkan butiran di bawah untuk mengesahkan pesanan anda.</p>
+
+        <!-- Message Box (Untuk notifikasi) -->
+        <div id="message-box" style="display: none;" class="p-4 rounded-lg text-sm mb-6 bg-green-700 text-white">
+            <p id="message-text"></p>
+        </div>
+
+        <form id="checkout-form" onsubmit="event.preventDefault(); submitOrder();" class="space-y-8">
+            
+            <!-- BAHAGIAN 1: MAKLUMAT PELANGGAN -->
+            <section>
+                <h2 class="text-2xl font-bold text-white mb-6 border-b border-amber-600/50 pb-2">1. Maklumat Pelanggan</h2>
+                <div class="space-y-4">
+                    
+                    <div>
+                        <label for="nama" class="block text-sm font-medium text-gray-300 mb-1">Nama Penuh</label>
+                        <input type="text" id="nama" name="nama" class="input-style" required>
+                    </div>
+
+                    <div>
+                        <label for="alamat" class="block text-sm font-medium text-gray-300 mb-1">Alamat Penuh</label>
+                        <textarea id="alamat" name="alamat" rows="3" class="input-style" required></textarea>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div>
+                            <label for="bandar" class="block text-sm font-medium text-gray-300 mb-1">Bandar</label>
+                            <input type="text" id="bandar" name="bandar" class="input-style" required>
+                        </div>
+                        <div>
+                            <label for="poskod" class="block text-sm font-medium text-gray-300 mb-1">Poskod</label>
+                            <input type="text" id="poskod" name="poskod" class="input-style" pattern="[0-9]{5}" title="Poskod 5 digit" required>
+                        </div>
+                        <div>
+                            <label for="negeri" class="block text-sm font-medium text-gray-300 mb-1">Negeri</label>
+                            <select id="negeri" name="negeri" class="input-style" required>
+                                <option value="" disabled selected>Pilih Negeri</option>
+                                <option value="Johor">Johor</option>
+                                <option value="Kedah">Kedah</option>
+                                <option value="Kelantan">Kelantan</option>
+                                <option value="Melaka">Melaka</option>
+                                <option value="Negeri Sembilan">Negeri Sembilan</option>
+                                <option value="Pahang">Pahang</option>
+                                <option value="Pulau Pinang">Pulau Pinang</option>
+                                <option value="Perak">Perak</option>
+                                <option value="Perlis">Perlis</option>
+                                <option value="Sabah">Sabah</option>
+                                <option value="Sarawak">Sarawak</option>
+                                <option value="Selangor">Selangor</option>
+                                <option value="Terengganu">Terengganu</option>
+                                <option value="W.P. Kuala Lumpur">W.P. Kuala Lumpur</option>
+                                <option value="W.P. Labuan">W.P. Labuan</option>
+                                <option value="W.P. Putrajaya">W.P. Putrajaya</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="telefon" class="block text-sm font-medium text-gray-300 mb-1">Nombor Telefon (WhatsApp)</label>
+                        <input type="tel" id="telefon" name="telefon" class="input-style" pattern="[0-9]{10,12}" title="Sila masukkan nombor telefon yang sah (cth: 0123456789)" required>
+                    </div>
+
+                </div>
+            </section>
+
+            <!-- BAHAGIAN 2: PESANAN ANDA -->
+            <section>
+                <h2 class="text-2xl font-bold text-white mb-6 border-b border-amber-600/50 pb-2">2. Pesanan Anda</h2>
+                <div class="space-y-4 bg-stone-700 p-4 rounded-lg">
+                    <!-- Item Pesanan (Kini Dinamik) -->
+                    <div class="flex justify-between text-gray-300">
+                        <span id="product-item-display">PAKEJ KELUARGA - 2 Kotak × 1</span>
+                        <span id="product-price-display"></span>
+                    </div>
+
+                    <!-- Subtotal -->
+                    <div class="flex justify-between font-semibold text-gray-200 border-t border-stone-600 pt-3">
+                        <span>Subtotal</span>
+                        <span id="subtotal-display">RM 100.00</span>
+                    </div>
+
+                    <!-- Caj COD -->
+                    <div class="flex justify-between text-gray-300">
+                        <span>Caj COD</span>
+                        <span id="caj-cod-display">RM 10.00</span>
+                    </div>
+
+                    <!-- TOTAL -->
+                    <div class="flex justify-between text-2xl font-extrabold text-amber-400 border-t-2 border-amber-600 pt-3">
+                        <span>TOTAL</span>
+                        <span id="total-display">RM 110.00</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- BAHAGIAN 3: PILIHAN BAYARAN -->
+            <section>
+                <h2 class="text-2xl font-bold text-white mb-6 border-b border-amber-600/50 pb-2">3. Kaedah Pembayaran</h2>
+                <div class="space-y-4">
+                    
+                    <!-- Pilihan COD -->
+                    <label for="kaedahBayaran_cod" class="flex items-center p-4 bg-stone-700 rounded-lg cursor-pointer hover:bg-stone-600 transition duration-200">
+                        <input type="radio" id="kaedahBayaran_cod" name="kaedahBayaran" value="COD" 
+                               class="h-5 w-5 text-amber-500 border-gray-500 focus:ring-amber-500" checked onchange="updateTotal()">
+                        <span class="ml-4 font-semibold text-white">COD (Cash on Delivery)</span>
+                        <span class="ml-auto text-sm text-amber-400 font-bold">+ RM 10.00 Caj</span>
+                    </label>
+
+                    <!-- Pilihan Bank Transfer -->
+                    <label for="kaedahBayaran_transfer" class="flex items-center p-4 bg-stone-700 rounded-lg cursor-pointer hover:bg-stone-600 transition duration-200">
+                        <input type="radio" id="kaedahBayaran_transfer" name="kaedahBayaran" value="Transfer" 
+                               class="h-5 w-5 text-amber-500 border-gray-500 focus:ring-amber-500" onchange="updateTotal()">
+                        <span class="ml-4 font-semibold text-white">Bank Transfer (Pindahan Bank)</span>
+                        <span class="ml-auto text-sm text-gray-400">Tiada Caj Tambahan</span>
+                    </label>
+                    <input type="hidden" id="kaedahBayaran_input" name="kaedahBayaran" value="COD">
+
+                </div>
+            </section>
+            
+            <!-- BUTANG PENGESAHAN -->
+            <div class="pt-6">
+                <button type="submit" class="w-full py-4 bg-amber-600 text-white font-bold text-xl uppercase rounded-xl shadow-xl 
+                                             hover:bg-amber-700 transition duration-300 transform hover:scale-[1.01]">
+                    Sahkan Pesanan & Bayar
+                </button>
+            </div>
+            
+            <p class="text-center text-xs text-gray-500">
+                Dengan mengesahkan pesanan, anda bersetuju dengan Syarat & Ketentuan MADAD KOPI.
+            </p>
+
+        </form>
+    </div>
+
+</body>
+</html>
