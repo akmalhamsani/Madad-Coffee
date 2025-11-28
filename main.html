@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MADAD KOPI | Kopi Arabika Premium</title>
+    <!-- Memuatkan Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Menggunakan font Inter -->
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        /* Menggunakan warna gelap yang hangat dan warna kopi sebagai aksen */
+        .bg-coffee-dark {
+            background-color: #1c1917; /* stone-900 */
+        }
+        .text-coffee-light {
+            color: #d8c29b; /* warna krim/kopi muda */
+        }
+        .bg-coffee-accent {
+            background-color: #8b542e; /* kopi gelap / amber-800 */
+        }
+    </style>
+</head>
+<body class="bg-coffee-dark text-gray-100 antialiased">
+
+    <!-- HEADER / NAVIGATION -->
+    <header class="sticky top-0 z-50 bg-coffee-dark/95 backdrop-blur-sm shadow-lg">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8 py-4 flex justify-between items-center">
+            <!-- Logo -->
+            <a href="#hero" class="text-2xl font-black tracking-widest text-amber-500 hover:text-amber-400 transition duration-300">
+                MADAD KOPI
+            </a>
+
+            <!-- Navigasi Desktop -->
+            <nav class="hidden md:flex space-x-8">
+                <a href="#hero" class="text-sm font-medium text-coffee-light hover:text-amber-500 transition duration-300">Utama</a>
+                <a href="#guide" class="text-sm font-medium text-coffee-light hover:text-amber-500 transition duration-300">Panduan Beli</a>
+                <a href="#products" class="text-sm font-medium text-coffee-light hover:text-amber-500 transition duration-300">Kedai</a>
+                <a href="#story" class="text-sm font-medium text-coffee-light hover:text-amber-500 transition duration-300">Kisah Kami</a>
+            </nav>
+
+            <!-- Menu Mobile (Placeholder) -->
+            <button class="md:hidden text-coffee-light focus:outline-none">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7"></path></svg>
+            </button>
+        </div>
+    </header>
+
+    <!-- HERO SECTION -->
+    <section id="hero" class="pt-16 pb-24 md:pt-24 md:pb-32 bg-cover bg-center" 
+             style="background-image: url('https://placehold.co/1920x1080/292524/A8A29E?text=Kopi+Sempurna');">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8 text-center backdrop-filter backdrop-blur-sm bg-stone-900/50 p-6 rounded-xl max-w-4xl">
+            <h1 class="text-4xl sm:text-6xl lg:text-7xl font-extrabold leading-tight text-amber-400 mb-4 drop-shadow-lg">
+                Aroma Kekal Abadi, Rasa Sejati.
+            </h1>
+            <p class="text-lg sm:text-xl text-coffee-light mb-8 max-w-3xl mx-auto">
+                Kopi Arabika terbaik dari ladang-ladang terpilih, dibakar sempurna untuk pengalaman yang tak terlupakan.
+            </p>
+            <a href="#guide" class="inline-block px-10 py-4 bg-amber-600/70 text-white font-bold text-lg uppercase rounded-full shadow-xl 
+                                      hover:bg-amber-700 transition duration-300 transform hover:scale-105">
+                Kenali Kopi Anda Dahulu
+            </a>
+        </div>
+    </section>
+
+    <!-- BUYING GUIDE / INFO SECTION -->
+    <section id="guide" class="py-20 md:py-28 bg-stone-900">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <h2 class="text-4xl font-bold text-center mb-16 text-amber-500">Kenali Kopi Anda: Panduan Pembelian</h2>
+
+            <!-- Block 1: Jenis Kopi -->
+            <div class="mb-16">
+                <h3 class="text-3xl font-semibold text-white mb-6 border-b border-amber-600/50 pb-2">1. Pilihan Biji Kopi Utama</h3>
+                <div class="grid md:grid-cols-2 gap-8">
+                    <div class="p-6 bg-stone-800 rounded-xl shadow-xl">
+                        <h4 class="text-xl font-bold text-amber-400 mb-2">Arabika</h4>
+                        <p class="text-gray-400">Menyumbang 60% kepada pengeluaran dunia. Rasanya lebih kompleks, aromatik, dengan keasidan yang tinggi dan kandungan kafein yang rendah. Sesuai untuk penggemar rasa buah-buahan, bunga, atau coklat manis. <span class="font-bold text-coffee-light">Pilihan premium kami.</span></p>
+                    </div>
+                    <div class="p-6 bg-stone-800 rounded-xl shadow-xl">
+                        <h4 class="text-xl font-bold text-amber-400 mb-2">Robusta</h4>
+                        <p class="text-gray-400">Rasa lebih berani, pahit, dan badan yang lebih penuh. Kandungan kafein adalah dua kali ganda berbanding Arabika. Sesuai untuk adunan espresso yang kuat atau mereka yang mencari 'tendangan' kafein yang tinggi. <span class="font-bold text-coffee-light">Pilihan kekuatan.</span></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Block 2: Tahap Pembakaran (Roast Level) -->
+            <div class="mb-16">
+                <h3 class="text-3xl font-semibold text-white mb-6 border-b border-amber-600/50 pb-2">2. Tahap Pembakaran</h3>
+                <div class="grid md:grid-cols-3 gap-8">
+                    <!-- Light Roast -->
+                    <div class="p-6 bg-stone-800 rounded-xl shadow-xl">
+                        <h4 class="text-xl font-bold text-amber-400 mb-2">Ringan (Light)</h4>
+                        <p class="text-gray-400">Biji kopi lebih cerah, rasa asli buah-buahan dan keasidan dikekalkan. Sempurna untuk kaedah tuangan (pour-over) seperti V60.</p>
+                    </div>
+                    <!-- Medium Roast -->
+                    <div class="p-6 bg-stone-800 rounded-xl shadow-xl">
+                        <h4 class="text-xl font-bold text-amber-400 mb-2">Sederhana (Medium)</h4>
+                        <p class="text-gray-400">Keseimbangan rasa, badan, dan aroma. Nota karamel, coklat, atau kacang mula menyerlah. Paling serbaguna.</p>
+                    </div>
+                    <!-- Dark Roast -->
+                    <div class="p-6 bg-stone-800 rounded-xl shadow-xl">
+                        <h4 class="text-xl font-bold text-amber-400 mb-2">Gelap (Dark)</h4>
+                        <p class="text-gray-400">Rasa dibakar mendominasi, dengan sedikit keasidan. Sesuai untuk espresso atau pencinta rasa yang kuat dan pahit.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Block 3: Tahap Kisar (Grind Size) -->
+            <div class="mb-16">
+                <h3 class="text-3xl font-semibold text-white mb-6 border-b border-amber-600/50 pb-2">3. Pilih Kisar Yang Tepat</h3>
+                <div class="grid md:grid-cols-4 gap-8">
+                    <!-- Kasar -->
+                    <div class="text-center p-4 bg-stone-800 rounded-xl shadow-lg">
+                        <p class="text-lg font-bold text-amber-300">Kasar</p>
+                        <p class="text-sm text-gray-400 mt-1">French Press, Cold Brew</p>
+                    </div>
+                    <!-- Sederhana Kasar -->
+                    <div class="text-center p-4 bg-stone-800 rounded-xl shadow-lg">
+                        <p class="text-lg font-bold text-amber-300">Sederhana Kasar</p>
+                        <p class="text-sm text-gray-400 mt-1">Chemex, Percolator</p>
+                    </div>
+                    <!-- Sederhana Halus -->
+                    <div class="text-center p-4 bg-stone-800 rounded-xl shadow-lg">
+                        <p class="text-lg font-bold text-amber-300">Sederhana Halus</p>
+                        <p class="text-sm text-gray-400 mt-1">Drip Machine, Pour Over (V60)</p>
+                    </div>
+                    <!-- Halus -->
+                    <div class="text-center p-4 bg-stone-800 rounded-xl shadow-lg">
+                        <p class="text-lg font-bold text-amber-300">Halus</p>
+                        <p class="text-sm text-gray-400 mt-1">Espresso, Moka Pot</p>
+                    </div>
+                </div>
+            </div>
+
+             <!-- CTA/Reminder to Buy is now placed before Story/Testimonials to direct users down the page -->
+             <div class="text-center mt-12 p-8 bg-amber-600/10 border-l-4 border-amber-600 rounded-xl">
+                <p class="text-xl text-white font-semibold mb-4">Sudah membuat pilihan? Masanya untuk membeli!</p>
+                <a href="#products" class="inline-block px-8 py-3 bg-amber-600 text-white font-bold rounded-full shadow-xl 
+                                          hover:bg-amber-700 transition duration-300 transform hover:scale-105">
+                    Tinjau Kedai Kami & Beli Sekarang
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- ABOUT / STORY SECTION -->
+    <section id="story" class="py-20 md:py-28 bg-stone-900">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+                <!-- Imej -->
+                <div class="rounded-xl shadow-2xl overflow-hidden">
+                    <img src="https://placehold.co/800x600/3e3939/d8c29b?text=Kisah+Ladang+Kami" alt="Kisah Kopi Kami" class="w-full h-auto object-cover transition duration-500 hover:opacity-90">
+                </div>
+                
+                <!-- Teks Kisah -->
+                <div class="lg:pl-8">
+                    <span class="text-sm font-semibold uppercase tracking-wider text-amber-500 mb-2 block">Dari Ladang ke Cawan</span>
+                    <h2 class="text-4xl font-bold text-white mb-6">Kisah Kopi MADAD</h2>
+                    <p class="text-gray-400 mb-4 leading-relaxed">
+                        MADAD KOPI lahir dari kecintaan yang mendalam terhadap seni pembuatan kopi. Misi kami adalah untuk menghubungkan anda dengan petani kopi yang berdedikasi, memastikan setiap biji kopi yang kami tawarkan adalah hasil daripada pertanian lestari dan amalan perdagangan adil.
+                    </p>
+                    <p class="text-gray-400 mb-6 leading-relaxed">
+                        Kami mengembara ke pelbagai pelosok dunia, dari dataran tinggi Ethiopia hingga ke pergunungan di Nusantara, untuk memilih biji kopi gred tertinggi. Proses pembakaran kami dilakukan secara kecil-kecilan oleh pakar pembakar kami, menjamin profil rasa yang konsisten dan luar biasa dalam setiap bungkusan.
+                    </p>
+                    <!-- Link "Baca Lebih Lanjut" ini kini menunjuk ke bahagian produk -->
+                    <a href="#products" class="inline-block mt-4 text-amber-500 font-semibold border-b border-amber-500 pb-1 hover:border-amber-300 transition duration-300">
+                        Lihat Produk Kami
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- TESTIMONIALS SECTION -->
+    <section class="py-20 md:py-28">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <h2 class="text-4xl font-bold text-center mb-12 text-amber-500">Kata Mereka Tentang Kami</h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <!-- Testimonial 1 -->
+                <div class="bg-stone-800 p-8 rounded-xl shadow-lg border-t-4 border-amber-600">
+                    <p class="text-gray-300 italic mb-4">"Rasa kopi yang sangat kaya dan bersih. Kualiti biji kopi mereka jauh melebihi apa yang pernah saya cuba sebelum ini. Pasti akan menjadi pelanggan setia!"</p>
+                    <p class="font-semibold text-amber-400">- Siti Aisyah, Kuala Lumpur</p>
+                </div>
+                
+                <!-- Testimonial 2 -->
+                <div class="bg-stone-800 p-8 rounded-xl shadow-lg border-t-4 border-amber-600">
+                    <p class="text-gray-300 italic mb-4">"Penghantaran pantas dan pembungkusan yang sangat kemas. Saya sukakan Espresso Blend mereka - ia membuatkan morning brew saya sempurna."</p>
+                    <p class="font-semibold text-amber-400">- Encik Johan, Pulau Pinang</p>
+                </div>
+                
+                <!-- Testimonial 3 -->
+                <div class="bg-stone-800 p-8 rounded-xl shadow-lg border-t-4 border-amber-600">
+                    <p class="text-gray-300 italic mb-4">"Sokongan pelanggan yang hebat! Saya mempunyai pertanyaan mengenai tahap pembakaran, dan mereka menjawab dengan terperinci dan profesional. Kopi hebat!"</p>
+                    <p class="font-semibold text-amber-400">- Mei Ling, Johor Bahru</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- PRODUCTS / SHOP SECTION (SEKARANG DI BAWAH SEKALI) -->
+    <section id="products" class="py-20 md:py-28 bg-stone-900">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <h2 class="text-4xl font-bold text-center mb-16 text-amber-500">Pilihan Kopi Premium Kami</h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-10">
+                <!-- Produk 1: PAKEJ KELUARGA (DIUBAH) -->
+                <div class="bg-stone-800 rounded-xl shadow-2xl overflow-hidden transform transition duration-500 hover:scale-[1.02]">
+                    <img src="https://placehold.co/600x400/363636/FFFFFF?text=Pakej+Keluarga" alt="Pakej Keluarga - 2 Kotak" class="w-full h-64 object-cover">
+                    <div class="p-6">
+                        <h3 class="text-2xl font-semibold mb-2 text-amber-300">PAKEJ KELUARGA - 2 Kotak</h3>
+                        <p class="text-gray-400 mb-4 text-sm">Pakej jimat 2 pek Arabika Sumatra untuk kegunaan seisi rumah. Jimat RM 30!</p>
+                        <div class="flex justify-between items-center">
+                            <span class="text-2xl font-bold text-white">RM 100.00</span>
+                            <!-- Pautan ke checkout.html dengan parameter -->
+                            <a href="checkout.html?product=PAKEJ KELUARGA - 2 Kotak&price=100.00" 
+                               class="px-5 py-2 bg-amber-600 text-white text-sm font-medium rounded-lg hover:bg-amber-700 transition duration-300">
+                                Beli Sekarang
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Produk 2: Kopi Espresso Blend -->
+                <div class="bg-stone-800 rounded-xl shadow-2xl overflow-hidden transform transition duration-500 hover:scale-[1.02]">
+                    <img src="https://placehold.co/600x400/363636/FFFFFF?text=Espresso+Blend" alt="Espresso Blend" class="w-full h-64 object-cover">
+                    <div class="p-6">
+                        <h3 class="text-2xl font-semibold mb-2 text-amber-300">Kopi Espresso Blend</h3>
+                        <p class="text-gray-400 mb-4 text-sm">Campuran seimbang, badan penuh, krim yang tebal, sempurna untuk latte atau cappuccino.</p>
+                        <div class="flex justify-between items-center">
+                            <span class="text-2xl font-bold text-white">RM 48.00</span>
+                            <!-- Pautan ke checkout.html dengan parameter -->
+                            <a href="checkout.html?product=Kopi Espresso Blend&price=48.00"
+                               class="px-5 py-2 bg-amber-600 text-white text-sm font-medium rounded-lg hover:bg-amber-700 transition duration-300">
+                                Beli Sekarang
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Produk 3: Robusta Gred A -->
+                <div class="bg-stone-800 rounded-xl shadow-2xl overflow-hidden transform transition duration-500 hover:scale-[1.02]">
+                    <img src="https://placehold.co/600x400/363636/FFFFFF?text=Robusta+Gred+A" alt="Robusta Gred A" class="w-full h-64 object-cover">
+                    <div class="p-6">
+                        <h3 class="text-2xl font-semibold mb-2 text-amber-300">Robusta Gred A</h3>
+                        <p class="text-gray-400 mb-4 text-sm">Kafein tinggi, rasa berani dan keras, memberikan permulaan hari yang kuat.</p>
+                        <div class="flex justify-between items-center">
+                            <span class="text-2xl font-bold text-white">RM 35.00</span>
+                            <!-- Pautan ke checkout.html dengan parameter -->
+                            <a href="checkout.html?product=Robusta Gred A&price=35.00"
+                               class="px-5 py-2 bg-amber-600 text-white text-sm font-medium rounded-lg hover:bg-amber-700 transition duration-300">
+                                Beli Sekarang
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="text-center mt-12">
+                <button class="inline-block px-8 py-3 border-2 border-amber-600 text-amber-600 font-semibold rounded-full hover:bg-amber-600 hover:text-white transition duration-300">
+                    Lihat Semua Produk
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="bg-coffee-dark border-t border-stone-800 py-10">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8 text-center md:text-left">
+                <!-- Kolum 1: Logo & Penerangan -->
+                <div class="md:col-span-1">
+                    <h3 class="text-xl font-black tracking-widest text-amber-500 mb-3">MADAD KOPI</h3>
+                    <p class="text-sm text-gray-400">Menyediakan biji kopi terbaik, dibakar dengan penuh dedikasi untuk setiap pencinta kopi.</p>
+                </div>
+
+                <!-- Kolum 2: Pautan Pantas -->
+                <div class="md:col-span-1">
+                    <h4 class="text-lg font-semibold text-white mb-3">Pautan</h4>
+                    <ul class="space-y-2 text-gray-400 text-sm">
+                        <li><a href="#hero" class="hover:text-amber-500 transition duration-200">Utama</a></li>
+                        <li><a href="#guide" class="hover:text-amber-500 transition duration-200">Panduan Beli</a></li>
+                        <li><a href="#products" class="hover:text-amber-500 transition duration-200">Kedai</a></li>
+                        <li><a href="#story" class="hover:text-amber-500 transition duration-200">Kisah Kami</a></li>
+                    </ul>
+                </div>
+
+                <!-- Kolum 3: Bantuan (Kini menjadi Kolum 3) -->
+                <div class="md:col-span-1">
+                    <h4 class="text-lg font-semibold text-white mb-3">Bantuan</h4>
+                    <ul class="space-y-2 text-gray-400 text-sm">
+                        <li><a href="#" class="hover:text-amber-500 transition duration-200">Soalan Lazim (FAQ)</a></li>
+                        <li><a href="#" class="hover:text-amber-500 transition duration-200">Syarat & Ketentuan</a></li>
+                        <li><a href="#" class="hover:text-amber-500 transition duration-200">Polisi Pemulangan</a></li>
+                    </ul>
+                </div>
+
+                <!-- Kolum 4: Hubungi Kami (Kini menjadi Kolum 4) -->
+                <div class="md:col-span-1">
+                    <h4 class="text-lg font-semibold text-white mb-3">Hubungi</h4>
+                    <p class="text-sm text-gray-400">E-mel: <a href="mailto:info@madadkopi.com" class="hover:text-amber-500">info@madadkopi.com</a></p>
+                    <p class="text-sm text-gray-400 mt-2">Telefon: +60 12-345 6789</p>
+                    <div class="flex space-x-4 mt-4 justify-center md:justify-start">
+                        <!-- Ikon Media Sosial (Placeholder menggunakan SVG ringkas) -->
+                        <a href="#" class="text-gray-400 hover:text-amber-500 transition duration-300">
+                            <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M22.258 1H1.742C1.332 1 1 1.332 1 1.742v20.516C1 22.668 1.332 23 1.742 23h20.516C22.668 23 23 22.668 23 22.258V1.742C23 1.332 22.668 1 22.258 1zM7 20h-3V10h3v10zm-1.5-11.2c-1.104 0-2-.896-2-2s.896-2 2-2 2 .896 2 2-.896 2-2 2zm13.5 1.2V20h-3v-5c0-1.23-.743-1.849-1.468-1.849-.724 0-1.29.486-1.517 1.05v5.799h-3V10h3v1.898c.57-1.045 1.76-1.898 3.12-1.898C19.868 10 21 11.2 21 13.8V20z"/></svg>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-amber-500 transition duration-300">
+                            <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12 2C6.477 2 2 6.477 2 12c0 4.237 2.636 7.855 6.309 9.388-.093-.787-.168-1.884.037-2.915.207-1.031 1.233-5.28 1.233-5.28.324-.814.168-1.41.084-1.69-.158-.557-.024-.627.424-.95.848-.627 1.792-1.654 2.115-2.28.45-.884.283-1.638-.135-2.315-.652-1.056-1.654-1.742-2.73-1.742-2.057 0-3.69 1.583-3.69 3.99 0 .546.105 1.08.315 1.586.273.67 3.39 14.153 3.39 14.153 0 0 .15.65.234.973.084.323.23.407.553.49.323.084 1.78.369 2.22-.054.438-.423.428-1.056.248-1.705-.285-1.025-.57-2.05-.855-3.075-.027-.107-.103-.308.105-.276.54.077 1.08.17 1.62.247 1.57.227 2.82-.048 3.39-1.353.54-1.29-.028-3.79-1.233-5.08.438-.72.637-1.51.527-2.33-.21-1.61-1.12-2.937-2.95-3.32-.23-.05-1.12-.135-1.35-.135-2.03 0-3.92 1.34-4.8 3.59-.39 1.006-.57 2.083-.57 3.16 0 .57.105 1.05.315 1.48.21.43 1.05.9 1.48 1.11.42.21.6.09.78-.315.06-.157.135-.557.084-1.006-.05-1.03-.024-2.11.168-3.06.323-1.78.682-3.23.852-3.65.17-.42.285-.514.285-1.006s-.105-1.006-.315-1.353c-.352-.627-.878-1.107-1.62-1.385-.742-.278-1.57-.39-2.315-.315z"/></svg>
+                        </a>
+                        <!-- Anda boleh tambah ikon lain di sini (cth: Instagram, WhatsApp) -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Hak Cipta -->
+            <div class="border-t border-stone-800 pt-8 mt-8 text-center">
+                <p class="text-sm text-gray-500">
+                    Hak Cipta © 2024 MADAD KOPI. Semua Hak Terpelihara. Dikuasakan oleh Kopi dan Keazaman.
+                </p>
+            </div>
+        </div>
+    </footer>
+    
+    <!-- SCRIPT JS (untuk fungsi asas seperti toggle menu mobile, jika diperlukan) -->
+    <script>
+        // Sederhana: Skrip untuk menatal lancar ke bahagian yang berbeza
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                // Hanya lakukan pencegahan lalai jika pautan tidak menuju ke fail lain
+                if (this.getAttribute('href').startsWith('#')) {
+                    e.preventDefault();
+                    document.querySelector(this.getAttribute('href')).scrollIntoView({
+                        behavior: 'smooth'
+                    });
+                }
+            });
+        });
+
+        // Contoh fungsi menu mobile (tidak berfungsi sepenuhnya tanpa menu modal)
+        const mobileMenuButton = document.querySelector('header button');
+        // mobileMenuButton.addEventListener('click', () => { /* Logic to toggle mobile menu modal/drawer */ });
+    </script>
+
+</body>
+</html>
